@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS PULSE - Personalized Resource Recommendations (AUB Edition)</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Playfair Display for AUB Serif Touch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* AUB Official Color Palette */
+            --aub-berytus-red: #840132;
+            --aub-berytus-red-dark: #630025;
+            --aub-berytus-red-light: rgba(132, 1, 50, 0.08);
+            --aub-gold: #EB9F00;
+            --aub-gold-light: rgba(235, 159, 0, 0.12);
+            --aub-forest-green: #26613A;
+            --aub-green-light: rgba(38, 97, 58, 0.1);
+            --aub-warm-orange: #C85F00;
+            --aub-orange-light: rgba(200, 95, 0, 0.1);
+            
+            /* Neutral Backgrounds & Cards */
+            --bg-main: #F3F4F6;
+            --bg-sidebar: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #FAFAFA;
+            
+            /* Text & Borders */
+            --text-primary: #111827;
+            --text-secondary: #4B5563;
+            --text-muted: #6B7280;
+            --border-subtle: #E5E7EB;
+            --border-hover: rgba(132, 1, 50, 0.3);
+            
+            /* Glows & Shadows */
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-card-hover: 0 12px 20px -3px rgba(132, 1, 50, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(132, 1, 50, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(235, 159, 0, 0.04) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* App Window Wrapper */
+        .app-window {
+            width: 100%;
+            max-width: 1280px;
+            height: 880px;
+            max-height: 92vh;
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12), 
+                        0 0 30px rgba(132, 1, 50, 0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Top Header Bar (AUB Berytus Red Header) */
+        .top-header {
+            height: 60px;
+            background: linear-gradient(135deg, var(--aub-berytus-red) 0%, var(--aub-berytus-red-dark) 100%);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            user-select: none;
+            z-index: 10;
+            box-shadow: 0 2px 10px rgba(132, 1, 50, 0.2);
+        }
+
+        .window-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 180px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        .dot:hover { transform: scale(1.15); }
+        .dot-close { background-color: #FF5F56; }
+        .dot-min { background-color: #FFBD2E; }
+        .dot-max { background-color: #27C93F; }
+
+        .brand-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title i {
+            color: var(--aub-gold);
+            font-size: 1.25rem;
+        }
+
+        .header-tagline {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            color: rgba(255, 255, 255, 0.85);
+            text-transform: uppercase;
+            width: 220px;
+            text-align: right;
+        }
+
+        /* Layout Container */
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 240px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            padding: 1.5rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            text-decoration: none;
+        }
+
+        .nav-item i {
+            font-size: 1.05rem;
+            width: 20px;
+            text-align: center;
+            transition: color 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--aub-berytus-red);
+            background: var(--aub-berytus-red-light);
+            transform: translateX(3px);
+        }
+
+        .nav-item.active {
+            color: var(--aub-berytus-red);
+            background: var(--aub-berytus-red-light);
+            border-left: 4px solid var(--aub-berytus-red);
+            font-weight: 700;
+        }
+
+        .nav-item.active i {
+            color: var(--aub-berytus-red);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 0.85rem 1rem;
+            background: #F9FAFB;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--aub-berytus-red);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 5px rgba(132, 1, 50, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .user-name { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; text-overflow: ellipsis; }
+        .user-role { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* Main Content View */
+        .main-content {
+            flex: 1;
+            padding: 2rem 2.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            background: #F9FAFB;
+        }
+
+        /* Custom Scrollbar */
+        .main-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 3px;
+        }
+
+        /* Page Title Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 0.85rem;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--aub-berytus-red);
+            letter-spacing: -0.3px;
+        }
+
+        .live-status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--aub-green-light);
+            border: 1px solid rgba(38, 97, 58, 0.25);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--aub-forest-green);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--aub-forest-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--aub-forest-green);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Filter Section */
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #FFFFFF;
+            padding: 0.35rem 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+        }
+
+        .filter-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 0 0.5rem;
+        }
+
+        .filter-chip {
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .filter-chip:hover {
+            color: var(--aub-berytus-red);
+            background: var(--aub-berytus-red-light);
+        }
+
+        .filter-chip.active {
+            background: var(--aub-berytus-red);
+            color: #FFFFFF;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(132, 1, 50, 0.25);
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .custom-select {
+            appearance: none;
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.5rem 2.2rem 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .custom-select:hover, .custom-select:focus {
+            border-color: var(--aub-berytus-red);
+        }
+
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 0.8rem;
+        }
+
+        /* Recommendations Cards List */
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.4rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 5px;
+            background: transparent;
+            transition: background 0.3s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .card.type-recommended::before { background: var(--aub-forest-green); }
+        .card.type-alternative::before { background: var(--aub-warm-orange); }
+        .card.type-unknown::before { background: var(--text-muted); }
+
+        .card-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            flex: 1;
+        }
+
+        .card-header-line {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .location-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+
+        .location-type-badge {
+            font-size: 0.68rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            background: #F3F4F6;
+            color: var(--aub-berytus-red);
+            border: 1px solid rgba(132, 1, 50, 0.15);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .attributes-line {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .attribute-dot {
+            font-size: 0.3rem;
+            color: var(--text-muted);
+        }
+
+        .attribute-highlight {
+            color: var(--aub-berytus-red);
+            font-weight: 600;
+        }
+
+        .card-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* Score & Gauges */
+        .score-box {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .gauge-ring {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-color) calc(var(--score-pct) * 1%), #E5E7EB 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-ring::before {
+            content: '';
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #FFFFFF;
+        }
+
+        .gauge-text {
+            position: relative;
+            z-index: 1;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .score-val-large {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--score-color);
+        }
+
+        /* Status Badges styled in AUB Colors */
+        .badge {
+            padding: 0.45rem 1.1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 125px;
+            justify-content: center;
+        }
+
+        .badge-recommended {
+            background: var(--aub-green-light);
+            color: var(--aub-forest-green);
+            border: 1px solid rgba(38, 97, 58, 0.3);
+        }
+
+        .badge-alternative {
+            background: var(--aub-orange-light);
+            color: var(--aub-warm-orange);
+            border: 1px solid rgba(200, 95, 0, 0.3);
+        }
+
+        .badge-unknown {
+            background: #F3F4F6;
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Modal Details Styling */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            width: 90%;
+            max-width: 620px;
+            border-radius: 18px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: #F3F4F6;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--aub-berytus-red);
+            color: #FFFFFF;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-right: 2rem;
+        }
+
+        .modal-title-group h2 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--aub-berytus-red);
+        }
+
+        .modal-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Modal Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-box {
+            background: #F9FAFB;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .metric-icon {
+            font-size: 1.1rem;
+            color: var(--aub-berytus-red);
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            width: 100%;
+            background: #E5E7EB;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--aub-berytus-red);
+            border-radius: 3px;
+        }
+
+        /* Recent Feedback / Reports */
+        .feedback-section {
+            background: #F9FAFB;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .feedback-header {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--aub-berytus-red);
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feedback-comment {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.45;
+        }
+
+        /* Modal Action Footer */
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, var(--aub-berytus-red), var(--aub-berytus-red-dark));
+            color: #FFFFFF;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(132, 1, 50, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(132, 1, 50, 0.35);
+        }
+
+        .btn-secondary {
+            background: #FFFFFF;
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 0.85rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #F3F4F6;
+            border-color: var(--aub-berytus-red);
+            color: var(--aub-berytus-red);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--aub-berytus-red);
+            color: #FFFFFF;
+            padding: 0.85rem 1.4rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            box-shadow: 0 10px 25px rgba(132, 1, 50, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 200;
+        }
+
+        .toast i {
+            color: var(--aub-gold);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--aub-berytus-red);
+            opacity: 0.4;
+        }
+
+        /* Responsive Layout Adjustments */
+        @media (max-width: 900px) {
+            .app-window { height: 100vh; max-height: 100vh; border-radius: 0; border: none; }
+            .sidebar { width: 70px; padding: 1rem 0.4rem; align-items: center; }
+            .nav-item span, .user-info, .header-tagline, .location-type-badge { display: none; }
+            .nav-item { justify-content: center; padding: 0.75rem; }
+            .sidebar-footer { padding: 0.5rem; justify-content: center; }
+            .main-content { padding: 1.25rem; }
+            .card { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .card-right { width: 100%; justify-content: space-between; }
+            .metrics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Window Container -->
+    <div class="app-window">
+        
+        <!-- Top Window Header with AUB Branding -->
+        <header class="top-header">
+            <div class="window-controls">
+                <span class="dot dot-close"></span>
+                <span class="dot dot-min"></span>
+                <span class="dot dot-max"></span>
+            </div>
+            
+            <div class="brand-title">
+                <i class="fa-solid fa-tree"></i> <!-- Cedar / AUB Emblem Icon -->
+                AMERICAN UNIVERSITY OF BEIRUT • CAMPUS PULSE
+            </div>
+            
+            <div class="header-tagline">
+                Personalized Resource Recommendations
+            </div>
+        </header>
+
+        <!-- Main Body Content -->
+        <div class="app-body">
+            
+            <!-- Left Navigation Sidebar -->
+            <aside class="sidebar">
+                <nav style="display: flex; flex-direction: column; gap: 0.4rem; width: 100%;">
+                    <a class="nav-item" data-target="dashboard">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="nav-item" data-target="resources">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>Resources</span>
+                    </a>
+                    <a class="nav-item" data-target="reports">
+                        <i class="fa-solid fa-flag"></i>
+                        <span>Reports</span>
+                    </a>
+                    <a class="nav-item active" data-target="recommendations">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Recommendations</span>
+                    </a>
+                    <a class="nav-item" data-target="profile">
+                        <i class="fa-solid fa-user-gear"></i>
+                        <span>My profile</span>
+                    </a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="user-avatar">AUB</div>
+                    <div class="user-info">
+                        <span class="user-name">Sami El-Khoury</span>
+                        <span class="user-role">MSFEA • Senior</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Workspace Pane -->
+            <main class="main-content">
+                
+                <!-- Title Header -->
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Personalized resource recommendations</h1>
+                    </div>
+                    <div class="live-status-pill">
+                        <span class="pulse-dot"></span>
+                        AUB LIVE SYNC ACTIVE
+                    </div>
+                </div>
+
+                <!-- Interactive Filters Controls Bar -->
+                <div class="filters-container">
+                    
+                    <!-- Category Filter Group -->
+                    <div class="filter-group" id="categoryFilterGroup">
+                        <span class="filter-label">Category</span>
+                        <button class="filter-chip active" data-category="all">All</button>
+                        <button class="filter-chip" data-category="Study areas">Study areas</button>
+                        <button class="filter-chip" data-category="Labs">Labs</button>
+                        <button class="filter-chip" data-category="Pods">Quiet Pods</button>
+                    </div>
+
+                    <!-- Noise Level Filter Group -->
+                    <div class="filter-group" id="noiseFilterGroup">
+                        <span class="filter-label">Noise</span>
+                        <button class="filter-chip active" data-noise="all">Any noise</button>
+                        <button class="filter-chip" data-noise="Quiet">Prefer quiet</button>
+                        <button class="filter-chip" data-noise="Moderate">Moderate</button>
+                    </div>
+
+                    <!-- Location Dropdown Filter -->
+                    <div class="filter-group">
+                        <span class="filter-label">Location</span>
+                        <div class="select-wrapper">
+                            <select class="custom-select" id="locationSelect">
+                                <option value="all">Any location</option>
+                                <option value="Jafet Library">Jafet Main Library</option>
+                                <option value="Bechtel Engineering">Bechtel Engineering Lounge</option>
+                                <option value="Science Complex">Science Complex</option>
+                                <option value="West Hall">West Hall</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Dynamic Recommendations Cards Container -->
+                <div class="cards-container" id="cardsList">
+                    <!-- Cards are rendered dynamically via JavaScript -->
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Space Details Interactive Modal -->
+        <div class="modal-overlay" id="detailModal">
+            <div class="modal-card">
+                <button class="modal-close-btn" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+                
+                <div class="modal-header">
+                    <div class="modal-title-group">
+                        <h2 id="modalTitle">Jafet Library - Floor 3</h2>
+                        <div class="modal-subtitle" id="modalSub">Central Campus • Quiet Reading Room</div>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <i class="fa-solid fa-users metric-icon"></i>
+                        <span class="metric-label">Live Occupancy</span>
+                        <span class="metric-value" id="modalOccupancy">28%</span>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="occupancyBar" style="width: 28%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-box">
+                        <i class="fa-solid fa-plug metric-icon"></i>
+                        <span class="metric-label">Power Outlets</span>
+                        <span class="metric-value" id="modalOutlets">High Availability</span>
+                    </div>
+
+                    <div class="metric-box">
+                        <i class="fa-solid fa-wifi metric-icon"></i>
+                        <span class="metric-label">AUB Wi-Fi Speed</span>
+                        <span class="metric-value" id="modalWifi">480 Mbps</span>
+                    </div>
+                </div>
+
+                <!-- Recent Live Report / Feedback -->
+                <div class="feedback-section">
+                    <div class="feedback-header">
+                        <i class="fa-solid fa-comment-dots"></i> Recent Student Report (AUB Pulse)
+                    </div>
+                    <div class="feedback-comment" id="modalFeedback">
+                        "Super quiet right now around reading tables. Temperature is comfortable and AC isn't too loud."
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="modal-actions">
+                    <button class="btn-primary" id="reserveBtn">
+                        <i class="fa-solid fa-location-arrow"></i>
+                        Reserve Seat / Check In
+                    </button>
+                    <button class="btn-secondary" id="reportBtn">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        Submit Live Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Feedback Notification -->
+        <div class="toast" id="toast">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toastMsg">Seat reserved successfully!</span>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Resource Data Model updated with AUB Campus Locations
+        const resourceData = [
+            {
+                id: 1,
+                name: "Jafet Main Library - Floor 3",
+                category: "Study areas",
+                noise: "Quiet",
+                location: "Jafet Library",
+                matchesPreference: true,
+                hasRecentReports: true,
+                score: 91,
+                status: "Recommended",
+                tagline: "Quiet • matches preference • recent reports",
+                occupancy: "28%",
+                occupancyPct: 28,
+                outlets: "Abundant",
+                wifi: "480 Mbps",
+                recentReport: "Atmosphere is serene. Plenty of open study desks with working outlets near the sea view windows."
+            },
+            {
+                id: 2,
+                name: "Bechtel Engineering Lounge",
+                category: "Study areas",
+                noise: "Moderate",
+                location: "Bechtel Engineering",
+                matchesPreference: false,
+                hasRecentReports: true,
+                score: 77,
+                status: "Alternative",
+                tagline: "Moderate • recent reports",
+                occupancy: "64%",
+                occupancyPct: 64,
+                outlets: "Moderate",
+                wifi: "320 Mbps",
+                recentReport: "Group project desks are active, but individual side tables near the lab wing remain open."
+            },
+            {
+                id: 3,
+                name: "West Hall Atrium",
+                category: "Study areas",
+                noise: "Moderate",
+                location: "West Hall",
+                matchesPreference: false,
+                hasRecentReports: false,
+                score: null,
+                status: "Unknown",
+                tagline: "No active reports — condition unknown",
+                occupancy: "Unknown",
+                occupancyPct: 0,
+                outlets: "Limited",
+                wifi: "210 Mbps",
+                recentReport: "No live reports submitted in the last 4 hours."
+            },
+            {
+                id: 4,
+                name: "Science Complex Quiet Pods",
+                category: "Pods",
+                noise: "Quiet",
+                location: "Science Complex",
+                matchesPreference: true,
+                hasRecentReports: true,
+                score: 95,
+                status: "Recommended",
+                tagline: "Quiet • matches preference • high speed AUB Wi-Fi",
+                occupancy: "15%",
+                occupancyPct: 15,
+                outlets: "Dedicated per pod",
+                wifi: "600 Mbps",
+                recentReport: "Pods 2 and 4 are open and ideal for intensive study or online exams."
+            },
+            {
+                id: 5,
+                name: "OSB Computer Lab",
+                category: "Labs",
+                noise: "Moderate",
+                location: "Jafet Library",
+                matchesPreference: false,
+                hasRecentReports: true,
+                score: 82,
+                status: "Alternative",
+                tagline: "Moderate noise • dual monitors available",
+                occupancy: "50%",
+                occupancyPct: 50,
+                outlets: "Abundant",
+                wifi: "520 Mbps",
+                recentReport: "Good balance of activity. Several Bloomberg terminals open."
+            }
+        ];
+
+        // State Management
+        let state = {
+            category: 'all',
+            noise: 'all',
+            location: 'all'
+        };
+
+        // DOM Elements
+        const cardsList = document.getElementById('cardsList');
+        const modalOverlay = document.getElementById('detailModal');
+        const modalClose = document.getElementById('modalClose');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Render Recommendations Cards
+        function renderCards() {
+            const filtered = resourceData.filter(item => {
+                const matchCategory = state.category === 'all' || item.category === state.category;
+                const matchNoise = state.noise === 'all' || item.noise === state.noise;
+                const matchLocation = state.location === 'all' || item.location === state.location;
+                return matchCategory && matchNoise && matchLocation;
+            });
+
+            filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+            if (filtered.length === 0) {
+                cardsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-tree"></i>
+                        <h3>No matching AUB spaces found</h3>
+                        <p>Try adjusting your filter preferences to view available campus spots.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cardsList.innerHTML = filtered.map(item => {
+                let badgeClass = 'badge-unknown';
+                let typeClass = 'type-unknown';
+                let scoreDisplay = 'N/A';
+                let gaugeGradient = 'var(--text-muted)';
+                let scoreColor = 'var(--text-muted)';
+
+                if (item.status === 'Recommended') {
+                    badgeClass = 'badge-recommended';
+                    typeClass = 'type-recommended';
+                    scoreDisplay = `${item.score}/100`;
+                    gaugeGradient = 'var(--aub-forest-green)';
+                    scoreColor = 'var(--aub-forest-green)';
+                } else if (item.status === 'Alternative') {
+                    badgeClass = 'badge-alternative';
+                    typeClass = 'type-alternative';
+                    scoreDisplay = `${item.score}/100`;
+                    gaugeGradient = 'var(--aub-warm-orange)';
+                    scoreColor = 'var(--aub-warm-orange)';
+                }
+
+                const formattedTagline = item.tagline.split('•').map((part) => {
+                    if (part.includes('matches preference')) {
+                        return `<span class="attribute-highlight">${part.trim()}</span>`;
+                    }
+                    return part.trim();
+                }).join(' <span class="attribute-dot">•</span> ');
+
+                return `
+                    <div class="card ${typeClass}" onclick="openModal(${item.id})">
+                        <div class="card-left">
+                            <div class="card-header-line">
+                                <h3 class="location-title">${item.name}</h3>
+                                <span class="location-type-badge">${item.category}</span>
+                            </div>
+                            <div class="attributes-line">
+                                ${formattedTagline}
+                            </div>
+                        </div>
+
+                        <div class="card-right">
+                            <div class="score-box">
+                                ${item.score ? `
+                                    <div class="gauge-ring" style="--score-pct: ${item.score}; --accent-color: ${gaugeGradient};">
+                                        <span class="gauge-text">${item.score}</span>
+                                    </div>
+                                ` : ''}
+                                <span class="score-val-large" style="--score-color: ${scoreColor};">
+                                    ${scoreDisplay}
+                                </span>
+                            </div>
+
+                            <div class="badge ${badgeClass}">
+                                <i class="${item.status === 'Recommended' ? 'fa-solid fa-circle-check' : item.status === 'Alternative' ? 'fa-solid fa-circle-nodes' : 'fa-solid fa-circle-question'}"></i>
+                                ${item.status}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Open Modal Details View
+        function openModal(id) {
+            const item = resourceData.find(r => r.id === id);
+            if (!item) return;
+
+            document.getElementById('modalTitle').innerText = item.name;
+            document.getElementById('modalSub').innerText = `${item.location} • ${item.category}`;
+            document.getElementById('modalOccupancy').innerText = item.occupancy;
+            document.getElementById('occupancyBar').style.width = item.occupancyPct + '%';
+            document.getElementById('modalOutlets').innerText = item.outlets;
+            document.getElementById('modalWifi').innerText = item.wifi;
+            document.getElementById('modalFeedback').innerText = `"${item.recentReport}"`;
+
+            modalOverlay.classList.add('active');
+        }
+
+        // Close Modal
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        // Toast Helper
+        function showToast(message) {
+            toastMsg.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event Listeners Initialization
+        function initEvents() {
+            document.querySelectorAll('#categoryFilterGroup .filter-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    document.querySelectorAll('#categoryFilterGroup .filter-chip').forEach(c => c.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.category = e.target.getAttribute('data-category');
+                    renderCards();
+                });
+            });
+
+            document.querySelectorAll('#noiseFilterGroup .filter-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    document.querySelectorAll('#noiseFilterGroup .filter-chip').forEach(c => c.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.noise = e.target.getAttribute('data-noise');
+                    renderCards();
+                });
+            });
+
+            document.getElementById('locationSelect').addEventListener('change', (e) => {
+                state.location = e.target.value;
+                renderCards();
+            });
+
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.addEventListener('click', (e) => {
+                    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                    const currentNav = e.currentTarget;
+                    currentNav.classList.add('active');
+                    
+                    const targetName = currentNav.querySelector('span').innerText;
+                    if (!currentNav.getAttribute('data-target').includes('recommendations')) {
+                        showToast(`Switched view to ${targetName}`);
+                    }
+                });
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+
+            document.getElementById('reserveBtn').addEventListener('click', () => {
+                closeModal();
+                showToast('Seat reserved! AUB Campus map directions ready.');
+            });
+
+            document.getElementById('reportBtn').addEventListener('click', () => {
+                closeModal();
+                showToast('Thank you! Your live AUB space report has been logged.');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            initEvents();
+        });
+    </script>
+</body>
+</html>
