@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CampusCompass | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/status-ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/charts.js" defer></script>
+  <script src="/js/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main">
+        <div class="eyebrow">YOUR CAMPUS, AT A GLANCE</div>
+        <div class="title-row">
+          <div>
+            <h1>Campus overview</h1>
+            <p class="subtitle">Live numbers from student reports. Updates automatically every 30 seconds.</p>
+          </div>
+          <div class="toolbar">
+            <span class="updated" id="updatedAt" aria-live="polite"></span>
+            <button class="btn small secondary" type="button" id="refresh">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="dashError"></div>
+
+        <section class="stats four" aria-label="Campus summary">
+          <article class="stat-card">
+            <span class="stat-icon resource-icon" aria-hidden="true">▦</span>
+            <div><div class="stat-label">Active resources</div><strong id="activeResources">—</strong><div class="stat-hint">In the directory</div></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon report-icon" aria-hidden="true">◷</span>
+            <div><div class="stat-label">Active reports</div><strong id="activeReports">—</strong><div class="stat-hint">Last 120 minutes</div></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon recent-icon" aria-hidden="true">↗</span>
+            <div><div class="stat-label">Recently reported</div><strong id="recentResources">—</strong><div class="stat-hint">Resources with fresh reports</div></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon resource-icon" aria-hidden="true">●</span>
+            <div><div class="stat-label">Favorable now</div><strong id="favorableCount">—</strong><div class="stat-hint">Good conditions reported</div></div>
+          </article>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel" aria-labelledby="conditions-heading">
+            <h3 id="conditions-heading">Condition by category</h3>
+            <div class="chart-legend" id="conditionLegend"></div>
+            <div id="conditionsChart" class="bar-chart" aria-live="polite"><div class="loading">Loading chart…</div></div>
+            <div class="condition-summary" style="margin-top:16px">
+              <div class="condition"><span class="status-circle favorable"></span><span>Favorable</span><strong id="favorable">—</strong></div>
+              <div class="condition"><span class="status-circle unfavorable"></span><span>Unfavorable</span><strong id="unfavorable">—</strong></div>
+              <div class="condition"><span class="status-circle unknown"></span><span>Unknown</span><strong id="unknown">—</strong></div>
+            </div>
+            <p class="panel-footnote">Unknown means nobody reported it in the last 120 minutes. It is never counted as favorable.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="activity-heading">
+            <div class="panel-head"><h3 id="activity-heading">Latest reports</h3><span class="activity-pulse" aria-hidden="true"></span></div>
+            <div id="recentActivity" aria-live="polite"><div class="loading">Loading…</div></div>
+          </section>
+
+          <section class="panel" aria-labelledby="fav-heading">
+            <h3 id="fav-heading">Best right now</h3>
+            <div id="favorableList"><div class="loading">Loading…</div></div>
+          </section>
+
+          <section class="panel" aria-labelledby="unfav-heading">
+            <h3 id="unfav-heading">Avoid right now</h3>
+            <div id="unfavorableList"><div class="loading">Loading…</div></div>
+          </section>
+        </div>
+
+        <section class="next-step">
+          <div>
+            <span class="small-label">FIND A PLACE</span>
+            <h2>Looking for somewhere specific?</h2>
+            <p>Get ranked suggestions by category, building and what matters to you, with each score explained.</p>
+          </div>
+          <a class="upcoming-pill" href="/recommendations.html">Open recommendations →</a>
+        </section>
+        <footer class="footer"><span>CampusCompass · CMPS 278</span><span>Data from the last 120 minutes</span></footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
