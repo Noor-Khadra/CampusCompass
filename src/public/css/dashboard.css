@@ -1,0 +1,33 @@
+/* Dashboard + trends charts (Person 3). Builds on app.css. */
+:root{
+  --fav:#247b68; --unfav:#de8e52; --unk:#b8c4bc;
+  /* categorical series order (validated: CVD ΔE ≥ 11.8, normal ≥ 23.8) */
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600;
+}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.updated{font-size:11px;color:var(--muted)}
+.stack-row{display:grid;grid-template-columns:110px 1fr 26px;gap:12px;align-items:center;font-size:11px;color:var(--muted);margin:12px 0}
+.stack-name{color:var(--navy);font-weight:600}
+.stack-track{display:flex;gap:2px;height:14px}
+.stack-part{height:100%;border-radius:4px;cursor:default}
+.stack-part:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.stack-row strong{text-align:right;color:var(--navy)}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#5f6f67;margin:4px 0 6px}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart-tooltip{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #172d3c1f;border-radius:9px;padding:9px 11px;font-size:11px;color:var(--navy);pointer-events:none;min-width:120px}
+.chart-tooltip-title{font-weight:800;margin-bottom:4px}
+svg .grid{stroke:#eef1ec;stroke-width:1}
+svg .axis{fill:#8d9a92;font-size:10px;font-family:'DM Sans',Arial,sans-serif}
+svg .direct-label{fill:#4d5c55;font-size:11px;font-weight:700;font-family:'DM Sans',Arial,sans-serif}
+svg .crosshair{stroke:#9fb0a6;stroke-width:1;stroke-dasharray:3 3}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ed;font-size:12px}
+.list-row:last-child{border-bottom:0}
+.list-row a{font-weight:700}
+.list-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px;font-weight:400}
+.chart-box{min-height:220px}
+.trend-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+.trend-grid .panel{min-height:0}
+@media(max-width:1150px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.stats.four{grid-template-columns:1fr}.stack-row{grid-template-columns:84px 1fr 22px}}

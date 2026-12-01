@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CampusCompass | For you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/recommendations.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/status-ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/recommendations.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main">
+        <div class="eyebrow">RECOMMENDATIONS</div>
+        <div class="title-row">
+          <div>
+            <h1>Find your place on campus.</h1>
+            <p class="subtitle">Choose what matters to you. We rank places using recent reports and explain every score.</p>
+          </div>
+        </div>
+
+        <section class="rec-hero" aria-label="How recommendations work">
+          <div class="rec-hero-text"><span class="hero-kicker">✦ &nbsp; BUILT AROUND YOUR DAY</span>
+            <h2>A better match, without the guessing.</h2>
+            <p>Scores combine how close the current condition is to what you want, how good it is, how fresh the reports are, how many people agree, and whether it has the feature you need.</p>
+          </div>
+          <div class="rec-hero-orbits" aria-hidden="true"><div class="rec-orbit-a"></div><div class="rec-orbit-b"></div><strong>✦</strong></div>
+        </section>
+
+        <section class="filter-panel" aria-labelledby="filters-heading">
+          <div class="filter-heading"><div><h2 id="filters-heading">What are you looking for?</h2><p>Change any filter to update the suggestions.</p></div><button id="resetFilters" class="reset-button" type="button">Reset filters</button></div>
+          <div class="filter-grid four">
+            <label class="filter-field"><span>Resource category</span><select id="categorySelect"></select></label>
+            <label class="filter-field"><span>Building or location</span><select id="locationSelect"><option value="any">Any location</option></select></label>
+            <label class="filter-field"><span>Preferred condition</span><select id="conditionSelect"></select></label>
+            <label class="filter-field"><span>Must have</span><select id="featureSelect"></select></label>
+          </div>
+        </section>
+
+        <section aria-labelledby="results-heading" class="results-section">
+          <div class="result-title-row">
+            <div><h2 id="results-heading">Recommended for you</h2><p id="resultDescription">Ranked by score. Places with no recent reports are listed last as Unknown.</p></div>
+            <div class="sort-group"><label for="sortSelect">Sort</label><select id="sortSelect"><option value="best">Best match</option><option value="fresh">Newest report</option><option value="name">Name A–Z</option></select></div>
+          </div>
+          <div class="results-topline"><span id="resultCount" aria-live="polite"></span><span class="data-label">LIVE DATA · LAST 120 MIN</span></div>
+          <div class="rec-grid" id="recommendationList" aria-live="polite"></div>
+        </section>
+
+        <div class="info-strip"><span class="info-symbol" aria-hidden="true">ⓘ</span><p><strong>How the score works (out of 100):</strong> condition match up to 45 · condition quality up to 20 · freshness up to 20 · confidence from report count and votes up to 5 · requested feature up to 10. Only places with a favorable status and at least 60 points are marked <strong>Recommended</strong>. Unknown places get no score and are never treated as favorable.</p></div>
+        <footer class="footer"><span>CampusCompass · CMPS 278</span><span>Recommendations</span></footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

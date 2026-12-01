@@ -207,7 +207,44 @@ INSERT INTO votes (user_id, report_id, vote) VALUES
  (2, 16, 'confirm'),   -- …and its newer "Working" is confirmed
  (4, 19, 'confirm');   -- West Hall Cafe "Short wait" confirmed
 
+
+-- ---------------------------------------------------------------------
+-- History for the trend graphs (creative extension, spec #11).
+-- 14 past days of generated reports between 08:00 and 18:00 Beirut time
+-- (06:00–16:00 UTC). Busyness depends on:
+--   * hour  : lunchtime (12:00–14:00 Beirut) is the busiest
+--   * weekday: Monday–Thursday busier, Friday–Sunday calmer
+--   * category: printers are usually fine, cafeterias get the worst rushes
+-- All of these are older than 120 minutes, so they appear in history and
+-- trends but never in the current status calculation.
+-- ---------------------------------------------------------------------
+INSERT INTO reports (user_id, resource_id, category_id, condition_id, comment, created_at)
+WITH RECURSIVE
+  days  (d) AS (SELECT 1 UNION ALL SELECT d + 1 FROM days  WHERE d < 14),
+  slots (s) AS (SELECT 0 UNION ALL SELECT s + 1 FROM slots WHERE s < 10),
+  plan AS (
+    SELECT res.id AS resource_id, res.category_id, d, s,
+           LEAST(3, GREATEST(0,
+               CASE s WHEN 0 THEN 0 WHEN 1 THEN 0 WHEN 2 THEN 1 WHEN 3 THEN 1 WHEN 4 THEN 2
+                      WHEN 5 THEN 3 WHEN 6 THEN 3 WHEN 7 THEN 2 WHEN 8 THEN 1 WHEN 9 THEN 1 ELSE 0 END
+             + CASE DAYOFWEEK(CURDATE() - INTERVAL d DAY)
+                 WHEN 1 THEN -2 WHEN 7 THEN -2 WHEN 6 THEN -1 WHEN 3 THEN 1 WHEN 4 THEN 1 ELSE 0 END
+             + CASE res.category_id WHEN 3 THEN -1 WHEN 4 THEN 1 ELSE 0 END
+             + CAST((res.id * 3 + d * 5 + s * 7) MOD 3 AS SIGNED) - 1)) AS busy,
+           (SELECT COUNT(*) FROM condition_options co WHERE co.category_id = res.category_id) AS n
+    FROM resources res CROSS JOIN days CROSS JOIN slots
+    WHERE res.is_active AND (res.id + d + s) MOD 3 <> 0
+  )
+SELECT 2 + ((p.resource_id + p.d + p.s) MOD 4) AS user_id,
+       p.resource_id, p.category_id, co.id, NULL,
+       TIMESTAMP(CURDATE() - INTERVAL p.d DAY) + INTERVAL (6 + p.s) HOUR
+         + INTERVAL ((p.resource_id * 7 + p.d * 11) MOD 55) MINUTE
+FROM plan p
+JOIN condition_options co
+  ON co.category_id = p.category_id
+ AND co.sort_order  = 1 + ROUND(p.busy * (p.n - 1) / 3);
+
 -- Keep AUTO_INCREMENT clean after explicit ids
 ALTER TABLE users     AUTO_INCREMENT = 6;
 ALTER TABLE resources AUTO_INCREMENT = 17;
-ALTER TABLE reports   AUTO_INCREMENT = 22;
+-- (reports: the history rows above already moved AUTO_INCREMENT past 21)
