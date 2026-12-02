@@ -12,15 +12,9 @@ app.use(express.urlencoded({ extended: false, limit: '20kb' })); // HTML form da
 app.use(express.json({ limit: '20kb' }));                         // fetch() JSON bodies
 
 // Sessions are stored in the `sessions` table created by db/schema.sql,
-// so logins survive server restarts.
-const sessionStore = new MySQLStore({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  createDatabaseTable: false,
-});
+// so logins survive server restarts. The store shares the app's connection
+// pool (db.js), so free hosted databases with few connections still work.
+const sessionStore = new MySQLStore({ createDatabaseTable: false }, require('./db'));
 
 app.use(session({
   secret: process.env.SESSION_SECRET,
