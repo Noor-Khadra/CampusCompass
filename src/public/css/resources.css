@@ -1,0 +1,51 @@
+/* Directory, resource details and admin pages (Person 1). Builds on app.css. */
+.filter-bar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:15px;margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 20px 6px;box-shadow:var(--shadow)}
+.results-topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:#839087;font-size:11px;margin:22px 0 14px}
+.legend-inline{display:flex;gap:6px;flex-wrap:wrap}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.resource-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px 19px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.resource-card:hover{border-color:#bcd6c4;transform:translateY(-2px)}
+.resource-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.resource-card h2{font-size:16px;margin:6px 0 0;letter-spacing:-.3px}
+.category-name{font-size:10px;color:#6f8177;letter-spacing:.8px;text-transform:uppercase;font-weight:800}
+.card-location{font-size:11px;color:#8c9890;margin:0}
+.card-description{font-size:12px;color:#5f6f67;line-height:1.6;margin:0;flex:1}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.card-footer{border-top:1px solid #f0f2ed;padding-top:10px;font-size:10px;color:#93a097}
+
+/* details page */
+.back-link{font-size:12px;color:var(--green);font-weight:700}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.detail-grid .panel{min-height:0}
+.status-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.status-big{font:800 26px Manrope,sans-serif;letter-spacing:-.6px}
+.status-meta{font-size:12px;color:var(--muted);line-height:1.6}
+.breakdown{margin-top:14px;display:grid;gap:8px}
+.breakdown-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font-size:11px;color:#5f6f67}
+.breakdown-row .bar-track{height:9px}
+.breakdown-row .bar-fill{background:var(--green)}
+.info-list{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:12px;margin:0}
+.info-list dt{color:var(--muted)}.info-list dd{margin:0;font-weight:600}
+
+.vote-bar{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.vote-btn{border:1px solid #dfe7df;background:#fff;border-radius:8px;padding:6px 10px;font:700 11px 'DM Sans',Arial,sans-serif;cursor:pointer;color:#5f6f67}
+.vote-btn[aria-pressed="true"].confirm{background:#eaf3ed;border-color:#9cc9b0;color:#1f6b59}
+.vote-btn[aria-pressed="true"].dispute{background:#fff0e6;border-color:#f0c2a3;color:#a65a2d}
+.vote-btn:disabled{opacity:.6;cursor:not-allowed}
+.vote-note{font-size:10px;color:var(--muted)}
+
+
+/* admin */
+.admin-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.admin-grid .panel{min-height:0}
+.feature-checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.feature-checks label{display:flex;gap:6px;align-items:center}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+
+@media(max-width:1100px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid,.admin-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.filter-bar{grid-template-columns:1fr}.resource-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.form-row{grid-template-columns:1fr}}
+/* let grid columns shrink so wide tables scroll inside .table-wrap instead of the page */
+.detail-grid>div,.admin-grid>section,.resource-grid>*{min-width:0}

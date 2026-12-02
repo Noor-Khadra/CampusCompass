@@ -1,0 +1,16 @@
+/* Report list, history table and report form (Person 2). Builds on app.css. */
+.report-item{border:1px solid #edf0ed;border-radius:11px;padding:13px 14px;margin-bottom:10px;background:#fdfefc}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.report-condition{font-weight:800;font-size:13px}
+.report-meta{font-size:10px;color:var(--muted)}
+.report-comment{font-size:12px;color:#4d5c55;margin:8px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-weight{font-size:10px;color:#8d9a92}
+.condition-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.condition-option{position:relative}
+.condition-option input{position:absolute;opacity:0}
+.condition-option span{display:block;border:1px solid #dfe7df;border-radius:9px;padding:11px 12px;font-size:12px;font-weight:700;cursor:pointer;background:#fcfdfb}
+.condition-option input:checked+span{border-color:var(--green);background:#eaf3ed;color:#1f6b59}
+.condition-option input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.char-count{font-size:10px;color:var(--muted);text-align:right}
+.nowrap{white-space:nowrap}
+@media(max-width:420px){.condition-options{grid-template-columns:1fr}}

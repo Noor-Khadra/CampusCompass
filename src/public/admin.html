@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CampusCompass | Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/resources.css">
+  <link rel="stylesheet" href="/css/reports.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/status-ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main">
+        <div class="eyebrow">ADMINISTRATION</div>
+        <div class="title-row">
+          <div>
+            <h1>Manage resources and reports.</h1>
+            <p class="subtitle">Add, edit or deactivate campus resources, and hide reports that break the rules.</p>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <section class="panel" aria-labelledby="resources-heading">
+            <div class="panel-head">
+              <h2 id="resources-heading">Resources</h2>
+              <button class="btn small" type="button" id="newResource">+ Add resource</button>
+            </div>
+            <div id="resourceTable"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="editor-heading">
+            <h2 id="editor-heading">Add a resource</h2>
+            <form id="resourceForm" novalidate>
+              <div id="formMessage" class="alert" role="alert" hidden></div>
+              <input type="hidden" id="resourceId">
+              <label class="field"><span>Name</span><input id="name" required maxlength="120"></label>
+              <div class="form-row">
+                <label class="field"><span>Category</span><select id="categoryId" required></select></label>
+                <label class="field"><span>Building</span><select id="buildingId" required></select></label>
+              </div>
+              <div class="form-row">
+                <label class="field"><span>Location note</span><input id="locationNote" maxlength="120" placeholder="Floor 2, room 204"></label>
+                <label class="field"><span>Capacity (seats)</span><input id="capacity" type="number" min="0" max="65535" placeholder="Leave empty for printers"></label>
+              </div>
+              <label class="field"><span>Description</span><textarea id="description" required maxlength="2000" rows="3"></textarea></label>
+              <fieldset class="field"><legend>Features</legend><div class="feature-checks" id="featureChecks"></div></fieldset>
+              <label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="isActive" checked style="width:auto;height:auto"> <span>Active (visible in the directory)</span></label>
+              <div class="row-actions">
+                <button class="btn" type="submit" id="saveButton">Add resource</button>
+                <button class="btn ghost" type="button" id="cancelEdit">Clear</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel" aria-labelledby="moderation-heading" style="margin-top:18px">
+          <div class="panel-head">
+            <h2 id="moderation-heading">Report moderation</h2>
+            <div class="tabs" role="group" aria-label="Show reports">
+              <button class="btn small secondary" type="button" data-status="all" aria-pressed="true">All</button>
+              <button class="btn small ghost" type="button" data-status="visible" aria-pressed="false">Visible</button>
+              <button class="btn small ghost" type="button" data-status="hidden" aria-pressed="false">Hidden</button>
+            </div>
+          </div>
+          <div id="moderationTable"></div>
+        </section>
+
+        <footer class="footer"><span>CampusCompass · CMPS 278</span><span>Every admin action is also checked on the server</span></footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
