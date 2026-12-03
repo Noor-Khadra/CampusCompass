@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Log in – CampusCompass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">⌁</span><span>Campus<span class="brand-em">Compass</span></span></a>
+    <h1>Log in</h1>
+    <div id="message" class="message" role="alert" hidden></div>
+    <form method="POST" action="/auth/login">
+      <input type="hidden" name="next" id="next">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required maxlength="255" autocomplete="email">
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+
+      <button type="submit">Log in</button>
+    </form>
+    <p>No account? <a href="/register.html">Register</a> · <a href="/">Browse without an account</a></p>
+  </main>
+  <script src="/js/auth-page.js"></script>
+</body>
+</html>
