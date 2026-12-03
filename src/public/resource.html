@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CampusCompass | Resource</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/resources.css">
+  <link rel="stylesheet" href="/css/reports.css">
+  <!-- order matters: helpers → nav → details (Person 1) → votes (Person 1) → report list + form (Person 2) -->
+  <script src="/js/common.js" defer></script>
+  <script src="/js/status-ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/resource.js" defer></script>
+  <script src="/js/votes.js" defer></script>
+  <script src="/js/report-list.js" defer></script>
+  <script src="/js/report-form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main">
+        <a class="back-link" href="/">← Back to all resources</a>
+        <div id="resourceHeader"><div class="loading" role="status">Loading resource…</div></div>
+
+        <div class="detail-grid" id="detailGrid" hidden>
+          <div>
+            <section class="panel" aria-labelledby="status-heading">
+              <h2 id="status-heading">Estimated status</h2>
+              <div id="statusPanel" aria-live="polite"></div>
+            </section>
+            <section class="panel" aria-labelledby="active-heading" style="margin-top:18px">
+              <h2 id="active-heading">Latest valid reports <span class="report-meta">(last 120 minutes)</span></h2>
+              <div id="activeReports" aria-live="polite"></div>
+            </section>
+            <section class="panel" aria-labelledby="history-heading" style="margin-top:18px">
+              <h2 id="history-heading">Report history</h2>
+              <div id="reportHistory"></div>
+            </section>
+          </div>
+          <div>
+            <section class="panel" aria-labelledby="form-heading">
+              <h2 id="form-heading">Report what you see</h2>
+              <div id="reportFormArea"></div>
+            </section>
+            <section class="panel" aria-labelledby="info-heading" style="margin-top:18px">
+              <h2 id="info-heading">About this place</h2>
+              <div id="resourceInfo"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

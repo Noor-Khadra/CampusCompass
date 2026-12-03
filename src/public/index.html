@@ -1,32 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusCompass</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; }
-    #nav { display: flex; gap: 1rem; align-items: center; padding: 0.8rem 1.5rem; background: #840132; }
-    #nav a, #nav span { color: #fff; text-decoration: none; }
-    #nav a:first-child { font-weight: 700; margin-right: auto; }
-    #nav button { background: #fff; color: #840132; border: none; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; }
-    main { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CampusCompass | Resources</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/resources.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/status-ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/directory.js" defer></script>
 </head>
 <body>
-  <nav id="nav"></nav>
-  <main>
-    <h1>CampusCompass</h1>
-    <p id="status">Loading…</p>
-    <!-- The resource directory will go here. -->
-  </main>
-  <script src="/js/nav.js"></script>
-  <script>
-    renderNav().then(me => {
-      document.getElementById('status').textContent = me && me.loggedIn
-        ? 'You are logged in as ' + me.email + ' (' + me.role + ').'
-        : 'Log in or register to rate and report campus study spaces.';
-    });
-  </script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main">
+        <div class="eyebrow">CAMPUS RESOURCE DIRECTORY</div>
+        <div class="title-row">
+          <div>
+            <h1>Find a place that works right now.</h1>
+            <p class="subtitle">Study areas, computer labs, printers and cafeterias, with live status from student reports.</p>
+          </div>
+        </div>
+
+        <form class="filter-bar" id="filters" role="search" aria-label="Search resources">
+          <label class="field">
+            <span>Search by name</span>
+            <input type="search" id="q" name="q" placeholder="e.g. library" maxlength="100" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="category" name="category"><option value="">All categories</option></select>
+          </label>
+          <label class="field">
+            <span>Building</span>
+            <select id="building" name="building"><option value="any">Any building</option></select>
+          </label>
+        </form>
+
+        <div class="results-topline">
+          <span id="resultCount" aria-live="polite"></span>
+          <span class="legend-inline"><span class="pill favorable">Favorable</span><span class="pill unfavorable">Unfavorable</span><span class="pill unknown">Unknown</span></span>
+        </div>
+        <div id="resourceList" class="resource-grid" aria-live="polite"></div>
+
+        <footer class="footer"><span>CampusCompass · CMPS 278</span><span>Status = recent reports, weighted by age and votes</span></footer>
+      </main>
+    </div>
+  </div>
 </body>
 </html>

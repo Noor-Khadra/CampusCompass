@@ -4,19 +4,28 @@ const db = require('../db');
 const router = express.Router();
 
 // Send the user back to a page with a message shown above the form.
-function back(res, page, message) {
-  return res.redirect(`/${page}?error=${encodeURIComponent(message)}`);
+function back(res, page, message, nextUrl) {
+  const extra = nextUrl ? `&next=${encodeURIComponent(nextUrl)}` : '';
+  return res.redirect(`/${page}?error=${encodeURIComponent(message)}${extra}`);
+}
+
+// Only allow redirects to our own pages ("/resource.html?id=3"), never
+// to another site ("//evil.com" or "https://evil.com").
+function safeNext(value) {
+  return typeof value === 'string' && /^\/(?![\/\\])/.test(value) ? value : '';
 }
 
 // POST /auth/register
 router.post('/register', async (req, res) => {
-  const name = (req.body?.name || '').trim();
-  const email = (req.body?.email || '').trim().toLowerCase();
-  const password = req.body?.password || '';
+  const str = v => (typeof v === 'string' ? v : '');
+  const name = str(req.body?.name).trim();
+  const email = str(req.body?.email).trim().toLowerCase();
+  const password = str(req.body?.password);
 
   if (!name || !email || !password) return back(res, 'register.html', 'All fields are required');
   if (name.length > 100) return back(res, 'register.html', 'Name must be at most 100 characters');
   if (email.length > 255) return back(res, 'register.html', 'Email is too long');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return back(res, 'register.html', 'Please enter a valid email');
   if (password.length < 8) return back(res, 'register.html', 'Password must be at least 8 characters');
   if (password.length > 72) return back(res, 'register.html', 'Password must be at most 72 characters'); // bcrypt limit
 
@@ -38,9 +47,10 @@ router.post('/register', async (req, res) => {
 
 // POST /auth/login
 router.post('/login', async (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
-  const password = req.body?.password || '';
-  if (!email || !password) return back(res, 'login.html', 'Email and password are required');
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const nextUrl = safeNext(req.body?.next);
+  if (!email || !password) return back(res, 'login.html', 'Email and password are required', nextUrl);
 
   try {
     const [rows] = await db.query(
@@ -50,14 +60,14 @@ router.post('/login', async (req, res) => {
     const user = rows[0];
     const ok = user && await bcrypt.compare(password, user.password_hash);
     // same message whether the email or the password is wrong
-    if (!ok) return back(res, 'login.html', 'Invalid email or password');
+    if (!ok) return back(res, 'login.html', 'Invalid email or password', nextUrl);
 
     // new session id after login (prevents session fixation)
     req.session.regenerate(err => {
       if (err) return back(res, 'login.html', 'Server error, please try again');
       req.session.userId = user.id;
       req.session.role = user.role;
-      req.session.save(() => res.redirect('/'));
+      req.session.save(() => res.redirect(nextUrl || '/'));
     });
   } catch (err) {
     console.error(err);
