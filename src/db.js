@@ -10,7 +10,10 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   timezone: 'Z',          // JS Dates are read/written as UTC
-  connectionLimit: 10,
+  // free hosted databases allow only a few connections: set DB_CONNECTION_LIMIT=3 there
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
+  // some hosts require TLS: set DB_SSL=true
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });
 
 // Every connection runs in UTC so NOW(), the 10-minute cooldown and the
